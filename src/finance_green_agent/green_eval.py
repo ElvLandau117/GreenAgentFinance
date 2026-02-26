@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import json
 import os
+import random
 import time
 from dataclasses import dataclass
 from typing import Any
@@ -305,7 +306,9 @@ async def run_assessment(request_json: str) -> tuple[dict[str, Any], EvalConfig]
             f"Missing required participant role '{config.participant_role}'."
         )
 
-    questions = load_questions(config.dataset_path)[: config.max_questions]
+    questions = load_questions(config.dataset_path)
+    random.Random(config.seed).shuffle(questions)
+    questions = questions[: config.max_questions]
     participants = {}
     for role, url in request.participants.items():
         participants[role] = await evaluate_participant(
